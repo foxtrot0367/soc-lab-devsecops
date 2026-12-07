@@ -1,0 +1,56 @@
+services:
+  # ── PostgreSQL ────────────────────────────────────────────────────────────────
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: soc
+      POSTGRES_PASSWORD: soc_pass
+      POSTGRES_DB: soc_tickets
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - soc_postgres_data:/var/lib/postgresql/data
+    networks:
+      - soc_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U soc -d soc_tickets"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ── SOC API + Web Dashboard ───────────────────────────────────────────────────
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      - "${API_HOST_PORT:-8001}:8001"
+    environment:
+      DATABASE_URL: "postgresql+asyncpg://soc:soc_pass@postgres:5432/soc_tickets"
+      API_PORT: "8001"
+      DEBUG: "false"
+    volumes:
+      - soc_attachments:/app/data/attachments
+    env_file:
+      - ../.env
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - soc_net
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8001/api/metrics/health || exit 1"]
+      interval: 20s
+      timeout: 10s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  soc_postgres_data:
+  soc_attachments:
+
+networks:
+  soc_net:
+    driver: bridge

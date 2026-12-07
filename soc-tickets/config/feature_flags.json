@@ -1,0 +1,59 @@
+{
+  "flags": {
+    "helpdesk_workflow": {
+      "enabled": true,
+      "description": "Help-desk workflow: state machine, assignment, internal comments, SLA pause, notifications",
+      "rollout_percentage": 100
+    },
+    "ai_auto_classification": {
+      "enabled": true,
+      "description": "Auto-classify tickets using GPT-4o",
+      "rollout_percentage": 100
+    },
+    "ai_suggested_responses": {
+      "enabled": true,
+      "description": "Show AI-suggested response actions in ticket detail",
+      "rollout_percentage": 80
+    },
+    "sentry_monitoring": {
+      "enabled": true,
+      "description": "Send CRITICAL/HIGH ticket events to Sentry",
+      "rollout_percentage": 100
+    },
+    "auto_escalation": {
+      "enabled": true,
+      "description": "Auto-escalate CRITICAL tickets after timeout",
+      "rollout_percentage": 100
+    },
+    "mobile_push_notifications": {
+      "enabled": false,
+      "description": "Push notifications to React Native app",
+      "rollout_percentage": 0
+    },
+    "threat_intel_enrichment": {
+      "enabled": false,
+      "description": "Enrich tickets with external threat intelligence",
+      "rollout_percentage": 0
+    },
+    "intake_webhook": {
+      "enabled": true,
+      "description": "Create tickets from external systems via POST /intake/webhook",
+      "rollout_percentage": 100
+    },
+    "intake_form": {
+      "enabled": true,
+      "description": "Public support form via POST /intake/form",
+      "rollout_percentage": 100
+    },
+    "intake_email": {
+      "enabled": false,
+      "description": "Create tickets from inbound email via POST /intake/email",
+      "rollout_percentage": 100
+    },
+    "dark_mode_cli": {
+      "enabled": true,
+      "description": "Dark mode in Textual TUI",
+      "rollout_percentage": 100
+    }
+  }
+}

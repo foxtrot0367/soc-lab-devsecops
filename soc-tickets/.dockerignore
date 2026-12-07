@@ -1,0 +1,20 @@
+# Secretos y estado local: nunca van dentro de la imagen
+.env
+.env.*
+!.env.example
+.venv
+data/
+*.pem
+*.key
+
+# Basura de desarrollo
+.git
+.gitignore
+.claude
+.pytest_cache
+__pycache__
+*.pyc
+tests/
+docker/
+Makefile
+*.md

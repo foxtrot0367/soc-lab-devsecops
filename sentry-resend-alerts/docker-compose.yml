@@ -1,0 +1,20 @@
+services:
+  sentry-resend:
+    build: .
+    container_name: sentry-resend
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "127.0.0.1:8011:8000"
+    networks:
+      - default
+      - caddy_net
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request;urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+networks:
+  caddy_net:
+    external: true
+    name: caddy_web

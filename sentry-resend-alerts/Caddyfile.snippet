@@ -1,0 +1,8 @@
+# Añadir al Caddyfile existente en /opt/caddy (reemplaza el dominio)
+alertas.tudominio.com {
+    reverse_proxy 127.0.0.1:8011
+}
+
+# Si Caddy corre en Docker y no ve 127.0.0.1 del host, usa:
+#   reverse_proxy host.docker.internal:8011
+# o únelo a la misma red docker y usa: reverse_proxy sentry-resend:8000

@@ -1,0 +1,60 @@
+# Despliegue: docker compose -f docker/docker-compose.prod.yml --env-file .env up -d --build
+# Requiere en .env: POSTGRES_PASSWORD, SECRET_KEY, JWT_SECRET (ver .env.example).
+# SYSTEM_TOKEN es opcional: para usarlo hay que crear antes el usuario `sistema`
+#   docker compose -f docker/docker-compose.prod.yml exec api python scripts/create_user.py --username sistema --email sistema@example.com --full-name Sistema --role AGENT
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-soc}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?define POSTGRES_PASSWORD en .env}
+      POSTGRES_DB: ${POSTGRES_DB:-soc_tickets}
+    # Sin "ports": la base solo es visible para la API dentro de la red del compose
+    volumes:
+      - soc_postgres_data:/var/lib/postgresql/data
+    networks:
+      - soc_net
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-soc} -d ${POSTGRES_DB:-soc_tickets}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ..
+      dockerfile: Dockerfile
+    image: acma-mesa-de-ayuda:${APP_VERSION:-latest}
+    restart: unless-stopped
+    # Publicado solo en loopback: el proxy inverso (HTTPS) es quien lo expone
+    ports:
+      - "127.0.0.1:${API_HOST_PORT:-8001}:8001"
+    env_file:
+      - ../.env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-soc}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-soc_tickets}
+      API_PORT: "8001"
+      DEBUG: "false"
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    volumes:
+      - soc_attachments:/app/data/attachments
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      soc_net: {}
+      # Red del Caddy que ya corre en el servidor: allí se llama "soc-api:8001"
+      caddy_web:
+        aliases:
+          - soc-api
+
+volumes:
+  soc_postgres_data:
+  soc_attachments:
+
+networks:
+  soc_net:
+    driver: bridge
+  caddy_web:
+    external: true

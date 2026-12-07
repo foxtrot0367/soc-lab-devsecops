@@ -1,0 +1,32 @@
+app:
+  name: "SOC Ticket System"
+  version: "0.1.0"
+  debug: false
+  secret_key: "change-me-in-production"
+
+database:
+  url: "postgresql+asyncpg://soc:soc_pass@localhost:5432/soc_tickets"
+  pool_size: 10
+  max_overflow: 20
+
+openai:
+  model: "gpt-4o"
+  temperature: 0.1
+  max_tokens: 2048
+
+elk:
+  elasticsearch_url: "http://localhost:9200"
+  kibana_url: "http://localhost:5601"
+  index_prefix: "soc-tickets"
+
+api:
+  host: "0.0.0.0"
+  port: 8001
+  cors_origins:
+    - "http://localhost:3000"
+    - "http://localhost:19006"
+
+soc:
+  auto_escalate_critical: true
+  escalation_timeout_minutes: 30
+  max_tickets_per_analyst: 20

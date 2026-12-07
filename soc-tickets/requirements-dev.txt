@@ -1,0 +1,9 @@
+-r requirements.txt
+
+# Tests (make test). Corren contra PostgreSQL: ver tests/conftest.py
+pytest==9.1.1
+pytest-asyncio==1.4.0
+pytest-cov==7.1.0
+
+# Estilo
+ruff==0.17.2
